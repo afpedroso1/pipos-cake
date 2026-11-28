@@ -60,7 +60,7 @@ code{display:block;word-break:break-all;background:var(--tint);border:1.5px dash
 
 .top{padding-bottom:26px}
 .ar{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0;border-top:1px solid var(--bd)}.ar:first-of-type{border-top:0}
-.ar .f{grid-column:1/-1}.ar .x{justify-self:end}
+.ar .f{grid-column:1/-1}.lb{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--mu)}
 .ln{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}.ln:first-of-type{border-top:0}.ln .n{flex:1;min-width:0}.ln .n b{display:block;font-weight:600}
 .x{width:36px;height:36px;border-radius:50%;border:0;background:var(--tint);color:var(--mu);font:inherit;font-size:18px;cursor:pointer}
 input[type=checkbox]{width:24px;height:24px;accent-color:#F99E4D}input[type=date]{margin-bottom:6px}
@@ -76,10 +76,7 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getFirestore,doc,collection,setDoc,deleteDoc,updateDoc,onSnapshot,query,where,runTransaction,increment} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
-/* ====== CONFIGURE AQUI ====== */
-const FIREBASE = {apiKey:'AIzaSyDBea4PaEC6Qe69RiJqexLuAnOoNXu3wAY', authDomain:'piposcakes1.firebaseapp.com', projectId:'piposcakes1', appId:'1:16917821497:web:1eb1d731aeaa2e86d435e8'};
-const PIX = {key:'690ee828-a2a6-4766-94a3-a2fda25c3de6', name:'PIPOS CAKE', city:'SAPUCAIA DO SUL'}; // chave aleatória: cole o código inteiro
-/* ============================ */
+import {FIREBASE, PIX} from './config.js';
 
 const app0 = initializeApp(FIREBASE), db = getFirestore(app0), auth = getAuth(app0);
 const app = document.getElementById('app');
@@ -185,13 +182,14 @@ function painel(){
   tab === 'cat' ? catalogo() : dia();
 }
 function catalogo(){
-  const card = h('div',{className:'card'}, h('h2',{textContent:'Doces de hoje'}), h('p',{className:'mu',textContent:'Qtd = quanto você levou. O sistema desconta sozinho o que for vendido e esconde o que esgotar. Pode ter o mesmo doce com sabores diferentes.'}));
+  const card = h('div',{className:'card'}, h('h2',{textContent:'Doces de hoje'}), h('p',{className:'mu',textContent:'Preencha o doce, o sabor, o valor de cada unidade e quantas você levou. O site desconta sozinho o que for vendido e esconde o que esgotar. Pode repetir o mesmo doce com sabores diferentes.'}));
+  const fld = (label,cls,input) => h('label',{className:'lb ' + cls}, h('span',{textContent:label}), input);
   draft.items.forEach((i,k) => card.append(h('div',{className:'ar'},
-    h('input',{className:'f',value:i.name,placeholder:'Doce (ex.: Bolo no pote)',oninput:e=>{ i.name = e.target.value; }}),
-    h('input',{className:'f',value:i.flavor||'',placeholder:'Sabor (ex.: Cenoura com brigadeiro)',oninput:e=>{ i.flavor = e.target.value; }}),
-    h('input',{value:i.price,inputMode:'decimal',placeholder:'Preço (R$)',oninput:e=>{ i.price = parseFloat(String(e.target.value).replace(',','.')) || 0; }}),
-    h('input',{value:i.stock,inputMode:'numeric',placeholder:'Qtd levada',oninput:e=>{ i.stock = parseInt(e.target.value) || 0; }}),
-    h('button',{className:'x',textContent:'×',onclick:()=>{ draft.items.splice(k,1); render(); }}))));
+    fld('Doce','f',h('input',{value:i.name,placeholder:'Ex.: Bolo no pote',oninput:e=>{ i.name = e.target.value; }})),
+    fld('Sabor (opcional)','f',h('input',{value:i.flavor||'',placeholder:'Ex.: Cenoura com brigadeiro',oninput:e=>{ i.flavor = e.target.value; }})),
+    fld('Valor de cada um (R$)','',h('input',{value:i.price||'',inputMode:'decimal',placeholder:'Ex.: 12,00',oninput:e=>{ i.price = parseFloat(String(e.target.value).replace(',','.')) || 0; }})),
+    fld('Quantidade levada hoje','',h('input',{value:i.stock||'',inputMode:'numeric',placeholder:'Ex.: 10',oninput:e=>{ i.stock = parseInt(e.target.value) || 0; }})),
+    h('button',{className:'btn2 f',textContent:'Remover este doce',style:'margin:0;justify-self:end',onclick:()=>{ draft.items.splice(k,1); render(); }}))));
   card.append(h('button',{className:'btn2',textContent:'+ Novo doce',onclick:()=>{ draft.items.push({id:'i'+Date.now(),name:'',flavor:'',price:0,stock:0}); render(); }}));
   app.append(card, h('button',{className:'big',textContent:'Salvar para hoje',onclick:async () => {
     if (day !== today()){ msg = 'Volte para a data de hoje na aba Dia antes de salvar.'; render(); return; }
