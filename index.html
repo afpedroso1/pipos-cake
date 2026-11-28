@@ -116,7 +116,7 @@ function confetti(){ const c = h('div',{className:'conf'}), col = ['#F99E4D','#E
 // ---------- CLIENTE ----------
 function customer(){
   if (done){
-    const code = pixCode(done.total, 'PIPO' + String(done.ts).slice(-8)), ico = h('div');
+    const code = pixCode(done.total), ico = h('div');
     ico.innerHTML = '<svg class="okc" viewBox="0 0 84 84"><circle cx="42" cy="42" r="40"/><path d="M26 43l11 11 21-23"/></svg>';
     app.append(steps(3),
       h('div',{className:'card c'}, ico.firstChild, h('h2',{textContent:'Pedido enviado, ' + done.name + '!'}), h('p',{className:'mu',textContent:'Agora é só pagar este valor no Pix:'}),
