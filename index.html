@@ -98,7 +98,7 @@ const FUN = ['Doce no escritório: a pausa mais gostosa do dia.','Você sabia? O
 
 let cat = {day:'', items:[]}, stock = {}, admin = location.hash === '#admin', user = null, tab = 'dia', day = today();
 let orders = [], unsub = null, cName = '', cQ = {}, done = null, last = null, prev = 0, fresh = true, msg = '', draft = null, rName = '', rQ = {}, phrase = FUN[0];
-let dirty = false;
+let dirty = false, lib = {};
 const left = id => (stock[id] && stock[id].day === today()) ? stock[id].left : 0;
 const lab = (n,name,fl) => h('span',{}, n + 'x ' + name, fl ? h('small',{className:'fl',textContent:fl}) : '');
 const calc = (items,q) => items.reduce((s,i) => s + (q[i.id]||0)*Number(i.price||0), 0);
@@ -136,7 +136,7 @@ function customer(){
   const t = calc(items,cQ), ok = t > 0 && cName.trim(), pop = t !== prev; prev = t;
   const c = h('div',{className:'card'}, h('h2',{id:'gr',textContent:cName.trim() ? 'Oi, ' + cName.trim() + '! O que você vai pegar?' : 'O que você vai pegar?'}), h('p',{className:'mu',textContent:'Toque no + para cada doce que pegou da bolsa.'}));
   if (!items.length) c.append(h('p',{className:'mu',textContent:'Hoje ainda não tem doces por aqui. Volte na próxima!'}));
-  items.forEach((i,k) => { const l = left(i.id) - (cQ[i.id]||0), a = art(i.name), th = h('div',{className:'th'});
+  items.forEach((i,k) => { const l = left(i.id) - (cQ[i.id]||0), a = i.img ? {img:i.img} : art(i.name), th = h('div',{className:'th'});
     if (a.img) th.append(h('img',{src:a.img,alt:i.name})); else { th.style.background = TINTS[k % TINTS.length]; th.innerHTML = a.ico.replace('width="42" height="42"','width="64" height="64"'); }
     c.append(h('div',{className:'row' + (cQ[i.id]?' sel':'')}, th, h('div',{className:'in'},
       h('div',{}, h('b',{textContent:i.name}), i.flavor ? h('div',{className:'fl',textContent:i.flavor}) : '', h('div',{className:'sub' + (l<=2?' low':''),textContent:l===0?'esgotado':l<=2?'últimas unidades':'restam ' + l})),
@@ -182,14 +182,28 @@ function painel(){
   if (msg) app.append(h('p',{className:'mu',style:'margin:10px 4px',textContent:msg}));
   tab === 'cat' ? catalogo() : dia();
 }
+// ---- fotos dos doces: reduzidas no próprio navegador e guardadas no banco ----
+const shrink = file => new Promise((res,rej) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => {
+  const k = Math.min(1, 360 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',.78)); }; im.onerror = rej; im.src = r.result; }; r.onerror = rej; r.readAsDataURL(file); });
+const slug = i => ((i.name||'') + '|' + (i.flavor||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const autoPhoto = i => { if (!i.img && lib[slug(i)]){ i.img = lib[slug(i)]; dirty = true; render(); } };
+function photoFld(i){
+  const inp = h('input',{type:'file',accept:'image/*',style:'display:none',onchange:async e => { const fl = e.target.files[0]; if (!fl) return; try { i.img = await shrink(fl); dirty = true; render(); } catch(_){ msg = 'Não consegui usar essa foto.'; render(); } }});
+  const box = i.img ? h('img',{src:i.img,alt:'',style:'width:60px;height:60px;object-fit:cover;border-radius:16px'}) : h('div',{style:'width:60px;height:60px;border-radius:16px;background:var(--tint);display:grid;place-items:center;font-size:12px;color:var(--mu)',textContent:'sem foto'});
+  return h('div',{className:'lb f'}, h('span',{textContent:'Foto (opcional)'}), h('div',{style:'display:flex;align-items:center;gap:10px;flex-wrap:wrap'}, box,
+    h('button',{type:'button',className:'btn2',style:'margin:0',textContent:i.img?'Trocar foto':'Escolher foto',onclick:()=>inp.click()}),
+    i.img ? h('button',{type:'button',className:'btn2',style:'margin:0',textContent:'Tirar foto',onclick:()=>{ i.img = ''; dirty = true; render(); }}) : '', inp));
+}
 function catalogo(){
   const card = h('div',{className:'card'}, h('h2',{textContent:'Doces de hoje'}), h('p',{className:'mu',textContent:'Preencha o doce, o sabor, o valor de cada unidade e quantas você levou. O site desconta sozinho o que for vendido e esconde o que esgotar. Pode repetir o mesmo doce com sabores diferentes.'}));
   card.addEventListener('input', () => { dirty = true; });
   if (!draft.items.length) card.append(h('p',{className:'mu',style:'margin:14px 0',textContent:'Nenhum doce cadastrado ainda. Toque em “+ Novo doce” para começar.'}));
   const fld = (label,cls,input) => h('label',{className:'lb ' + cls}, h('span',{textContent:label}), input);
   draft.items.forEach((i,k) => card.append(h('div',{className:'ar'},
-    fld('Doce','f',h('input',{value:i.name,placeholder:'Ex.: Bolo no pote',oninput:e=>{ i.name = e.target.value; }})),
-    fld('Sabor (opcional)','f',h('input',{value:i.flavor||'',placeholder:'Ex.: Cenoura com brigadeiro',oninput:e=>{ i.flavor = e.target.value; }})),
+    fld('Doce','f',h('input',{value:i.name,placeholder:'Ex.: Bolo no pote',oninput:e=>{ i.name = e.target.value; },onchange:()=>autoPhoto(i)})),
+    fld('Sabor (opcional)','f',h('input',{value:i.flavor||'',placeholder:'Ex.: Cenoura com brigadeiro',oninput:e=>{ i.flavor = e.target.value; },onchange:()=>autoPhoto(i)})),
+    photoFld(i),
     fld('Valor de cada um (R$)','',h('input',{value:i.price||'',inputMode:'decimal',placeholder:'Ex.: 12,00',oninput:e=>{ i.price = parseFloat(String(e.target.value).replace(',','.')) || 0; }})),
     fld('Quantidade levada hoje','',h('input',{value:i.stock||'',inputMode:'numeric',placeholder:'Ex.: 10',oninput:e=>{ i.stock = parseInt(e.target.value) || 0; }})),
     (i.name || i.flavor || i.price || i.stock) ? h('button',{className:'btn2 f',textContent:'Remover este doce',style:'margin:0;justify-self:end',onclick:()=>{ dirty = true; draft.items.splice(k,1); render(); }}) : '')));
@@ -197,13 +211,25 @@ function catalogo(){
   app.append(card, h('button',{className:'big',textContent:'Salvar para hoje',onclick:async () => {
     if (day !== today()){ msg = 'Volte para a data de hoje na aba Dia antes de salvar.'; render(); return; }
     const its = draft.items.filter(i => i.name.trim());
+    if (JSON.stringify(its).length > 900000){ msg = 'As fotos ficaram pesadas demais. Remova algumas e tente de novo.'; render(); return; }
     draft.items = its;
     const sold = {}; orders.forEach(x => x.lines.forEach(l => { sold[l.id] = (sold[l.id]||0) + l.qty; }));
     try {
       await setDoc(doc(db,'catalog','atual'), {day:today(), items:its});
+      try { await Promise.all(its.filter(i => i.img).map(i => setDoc(doc(db,'photos',slug(i)), {img:i.img}))); } catch(_){}
       await Promise.all(its.map(i => setDoc(doc(db,'stock',i.id), {day:today(), left:Math.max(0, i.stock - (sold[i.id]||0))})));
       msg = its.length ? 'Salvo! Já está no ar.' : 'Catálogo esvaziado: os clientes verão que hoje não tem doces.'; dirty = false;
-    } catch(e){ msg = 'Não deu pra salvar.'; } render(); }}));
+    } catch(e){ msg = 'Não deu pra salvar.'; } render(); }}),
+    h('button',{className:'btn2',style:'width:100%;margin-top:14px',textContent:'Apagar todos os doces e começar do zero',onclick:resetAll}));
+}
+async function resetAll(){
+  if (!confirm('Apagar todos os doces cadastrados? Os pedidos já feitos continuam no painel.')) return;
+  try {
+    await deleteDoc(doc(db,'catalog','atual'));
+    await Promise.all(Object.keys(stock).map(id => deleteDoc(doc(db,'stock',id))));
+    draft = null; dirty = false; msg = 'Tudo limpo. Cadastre os doces do zero.';
+  } catch(e){ msg = 'Não consegui apagar. Tente de novo.'; }
+  render();
 }
 function dia(){
   const o = orders.slice().sort((a,b) => a.ts-b.ts), m = {};
@@ -232,7 +258,7 @@ function render(){
 }
 onSnapshot(collection(db,'stock'), sn => { stock = {}; sn.docs.forEach(d => { stock[d.id] = d.data(); }); render(); });
 onSnapshot(doc(db,'catalog','atual'), s => { cat = s.exists() ? s.data() : {day:'', items:[]}; if (!dirty) draft = null; render(); });
-onAuthStateChanged(auth, u => { user = u; if (u) listen(); render(); });
+onAuthStateChanged(auth, u => { user = u; if (u){ listen(); onSnapshot(collection(db,'photos'), sn => { lib = {}; sn.docs.forEach(d => { lib[d.id] = d.data().img; }); }, () => {}); } render(); });
 window.addEventListener('hashchange', () => { admin = location.hash === '#admin'; render(); });
 render();
 </script>
