@@ -8,12 +8,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@500;600;700&display=swap">
 <style>
 :root{--bg:#fffbf6;--card:#fff;--tx:#4a2f2a;--mu:#a98f84;--or:#F99E4D;--or2:#E3761F;--tint:#FFF1E3;--bd:#fbe7d4;--ok:#62c192;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#211815;--card:#2d201c;--tx:#fbeee6;--mu:#c4aa9d;--tint:#3e2b21;--bd:#4a342c;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#211815;--card:#2d201c;--tx:#fbeee6;--mu:#c4aa9d;--tint:#3e2b21;--bd:#4a342c;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0}
-body{background:var(--bg);color:var(--tx);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;font-size:16.5px;line-height:1.4}
+body{background-color:#FFFAF2;background-image:linear-gradient(rgba(140,100,80,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(140,100,80,.12) 1px,transparent 1px);background-size:26px 26px;color:var(--tx);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;font-size:16.5px;line-height:1.4}
 h2,.fr,.nm b,.st i,.tot b,.stp b{font-family:"Fredoka","Nunito",system-ui,sans-serif}
-.top{background:#F99E4D;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px 26px;text-align:center}
 .top img{position:relative;display:block;width:min(74%,290px);height:auto;margin:0 auto;}
 .top p{position:relative;margin:10px 0 0;color:#fff;font-size:15px;letter-spacing:.2px}
 @keyframes float{50%{transform:translateY(-5px)}}
@@ -58,7 +55,6 @@ code{display:block;word-break:break-all;background:var(--tint);border:1.5px dash
 .tag{display:inline-block;background:var(--tint);color:var(--or2);border-radius:999px;padding:3px 12px;font-size:12.5px;margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-.top{padding-bottom:26px}
 .ar{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0;border-top:1px solid var(--bd)}.ar:first-of-type{border-top:0}
 .ar .f{grid-column:1/-1}.lb{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--mu)}
 .ln{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}.ln:first-of-type{border-top:0}.ln .n{flex:1;min-width:0}.ln .n b{display:block;font-weight:600}
@@ -66,6 +62,11 @@ code{display:block;word-break:break-all;background:var(--tint);border:1.5px dash
 input[type=checkbox]{width:24px;height:24px;accent-color:#F99E4D}input[type=date]{margin-bottom:6px}
 .tabs{display:flex;gap:8px;margin:16px 0 4px}.tabs button{flex:1;border:0;border-radius:14px;padding:11px;font:inherit;font-weight:700;background:var(--or);color:#4a2f2a;cursor:pointer}.tabs button.g{background:var(--tint);color:var(--mu)}
 .btn2{border:0;border-radius:14px;padding:11px 16px;font:inherit;font-weight:700;background:var(--tint);color:var(--or2);cursor:pointer;margin-top:8px}
+.top{background:#F99E4D;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px 24px;text-align:center;position:relative;margin-bottom:40px}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:radial-gradient(circle at 14px 0,#F99E4D 14px,transparent 15px) 0 0/28px 14px repeat-x}
+.hello{text-align:center}.eyebrow{font-size:12px;letter-spacing:.9px;color:var(--or2);font-weight:800;margin-bottom:6px}
+.hello h2{font-size:23px;margin:0 0 12px}.cur{background:var(--tint);border:1.5px dashed var(--or);border-radius:18px;padding:12px 14px;font-size:14.5px;text-align:left}.cur b{font-family:"Fredoka",sans-serif;font-weight:500}
+.boa{font-family:"Fredoka",sans-serif;font-size:18px;margin-top:14px;color:var(--tx)}
 </style>
 </head>
 <body>
@@ -73,7 +74,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:#F99E4D}input[type=date
 <div id="app"></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getFirestore,doc,collection,setDoc,deleteDoc,updateDoc,onSnapshot,query,where,runTransaction,increment} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getFirestore,doc,collection,addDoc,setDoc,deleteDoc,updateDoc,onSnapshot,query,where,runTransaction,increment} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
 import {FIREBASE, PIX} from './config.js';
@@ -98,7 +99,7 @@ const FUN = ['Doce no escritório: a pausa mais gostosa do dia.','Você sabia? O
 
 let cat = {day:'', items:[]}, stock = {}, admin = location.hash === '#admin', user = null, tab = 'dia', day = today();
 let orders = [], unsub = null, cName = '', cQ = {}, done = null, last = null, prev = 0, fresh = true, msg = '', draft = null, rName = '', rQ = {}, phrase = FUN[0];
-let dirty = false, lib = {};
+let dirty = false, lib = {}, sugs = [], sugText = '', sugSent = false;
 const left = id => (stock[id] && stock[id].day === today()) ? stock[id].left : 0;
 const lab = (n,name,fl) => h('span',{}, n + 'x ' + name, fl ? h('small',{className:'fl',textContent:fl}) : '');
 const calc = (items,q) => items.reduce((s,i) => s + (q[i.id]||0)*Number(i.price||0), 0);
@@ -114,6 +115,41 @@ function confetti(){ const c = h('div',{className:'conf'}), col = ['#F99E4D','#E
   document.body.append(c); setTimeout(() => c.remove(), 4200); }
 
 // ---------- CLIENTE ----------
+const WD=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const CAL={'06/12':['Dia de São Nicolau','Em vários países da Europa, as crianças deixam o sapato à porta e acordam com doces e chocolates.'],
+'10/09':['Dia do Brigadeiro','Diz a história que o doce nasceu nos anos 1940 e ganhou o nome do Brigadeiro Eduardo Gomes.'],
+'07/07':['Dia Mundial do Chocolate','A data lembra a chegada do chocolate à Europa, vindo das Américas, onde maias e astecas já consumiam cacau.'],
+'12/10':['Dia das Crianças','Dia perfeito pra reencontrar a criança que mora em você e ama doce.'],
+'12/06':['Dia dos Namorados','Doce dividido a dois sempre rende mais.'],
+'24/12':['Véspera de Natal','Dia de panetone, rabanada e mesa farta.'],
+'25/12':['Natal','Que seja bem docinho por aí.'],
+'31/12':['Véspera de Ano Novo','Fechar o ano com doce é tradição que a gente adota.'],
+'01/01':['Dia de Ano Novo','O primeiro doce do ano merece ser especial.']};
+const POOL=['Maias e astecas já bebiam cacau muito antes de o chocolate virar barra.','O brigadeiro nasceu nos anos 1940 e leva o nome do Brigadeiro Eduardo Gomes.','No Brasil, o cultivo do cacau começou por volta de 1746, na Bahia.'];
+function hello(){
+  const d=new Date(),dd=String(d.getDate()).padStart(2,'0'),mm=String(d.getMonth()+1).padStart(2,'0'),key=dd+'/'+mm,wk=d.getDay(),hr=d.getHours();
+  const doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),c=CAL[key];
+  const cur=c?h('p',{className:'cur',style:'margin:0'},h('b',{textContent:'Hoje é '+c[0]+'. '}),c[1]):h('p',{className:'cur',style:'margin:0'},h('b',{textContent:'Você sabia? '}),POOL[doy%POOL.length]);
+  const boa=(wk===0||wk===6)?'Fim de semana pede um docinho. Vamos lá?':hr<12?'Bom dia! Que tal adoçar a manhã?':hr<18?'Boa pausa pra comer um docinho. Vamos lá?':'Boa noite! Um docinho pra fechar o dia.';
+  return h('div',{className:'card hello'},h('div',{className:'eyebrow',textContent:('HOJE · '+WD[wk]+', '+key).toUpperCase()}),h('h2',{textContent:'Oi! Que bom te ver por aqui'}),cur,h('div',{className:'boa',textContent:boa}));
+}
+function suggestCard(){
+  if (sugSent) return h('div',{className:'card c'}, h('h2',{textContent:'Obrigada pela sugestão!'}), h('p',{className:'mu',textContent:'A gente lê com carinho e, quem sabe, vira doce novo por aqui.'}), h('button',{className:'btn2',textContent:'Enviar outra',onclick:()=>{ sugSent = false; render(); }}));
+  const ok = () => sugText.trim().length >= 3;
+  const btn = h('button',{className:'big g' + (ok() ? '' : ' off'),textContent:'Enviar sugestão',onclick:async () => {
+    try { await addDoc(collection(db,'suggestions'), {text:sugText.trim(), name:cName.trim().slice(0,60), ts:Date.now()}); sugSent = true; sugText = ''; render(); }
+    catch(_){ btn.textContent = 'Não deu pra enviar. Tente de novo.'; } }});
+  return h('div',{className:'card'}, h('h2',{textContent:'Que doce você quer ver por aqui?'}), h('p',{className:'mu',textContent:'Deixe sua ideia, a gente adora ler.'}),
+    h('input',{placeholder:'Ex.: pudim, torta de limão...',maxLength:140,value:sugText,oninput:e => { sugText = e.target.value; btn.className = 'big g' + (ok() ? '' : ' off'); }}), h('div',{style:'height:10px'}), btn);
+}
+function ideias(){
+  const card = h('div',{className:'card'}, h('h2',{textContent:'Sugestões dos clientes'}), h('p',{className:'mu',textContent:'Doces que o pessoal gostaria de ver por aqui.'}));
+  sugs.slice().sort((a,b) => b.ts - a.ts).forEach(x => card.append(h('div',{className:'ln'},
+    h('div',{className:'n'}, h('b',{textContent:x.text}), h('small',{className:'fl',textContent:(x.name || 'Sem nome') + ' · ' + new Date(x.ts).toLocaleDateString('pt-BR')})),
+    h('button',{className:'x',textContent:'×',onclick:()=>{ if (confirm('Apagar esta sugestão?')) deleteDoc(doc(db,'suggestions',x.id)); }}))));
+  if (!sugs.length) card.append(h('p',{className:'mu',textContent:'Nenhuma sugestão ainda.'}));
+  app.append(card);
+}
 function customer(){
   if (done){
     const code = pixCode(done.total), ico = h('div');
@@ -126,7 +162,6 @@ function customer(){
         h('p',{className:'mu',style:'margin:12px 0 0'},'Cole no app do seu banco, o valor já vai certinho.',h('br'),'Ou leia o QR Code da mesa e digite o valor.')),
       h('div',{className:'card'}, h('h2',{textContent:'Seu pedido'}), ...done.lines.map(l => h('div',{className:'sum'}, lab(l.qty,l.name,l.flavor), h('span',{textContent:brl(l.qty*l.price)}))),
         h('div',{className:'tot'}, h('span',{textContent:'Total'}), h('b',{textContent:brl(done.total)}))),
-      h('div',{className:'card c',style:'background:var(--tint);border-style:dashed;border-color:var(--or);box-shadow:none'}, h('p',{className:'fr',style:'margin:0;font-size:16px;font-weight:500',textContent:phrase})),
       h('button',{className:'big g',textContent:'Fazer outro pedido',onclick:()=>{ done=null; cQ={}; prev=0; fresh=true; render(); }}),
       h('p',{className:'foot',textContent:'feito com carinho · Pipo’s Cake'}));
     return;
@@ -142,7 +177,7 @@ function customer(){
       h('div',{}, h('b',{textContent:i.name}), i.flavor ? h('div',{className:'fl',textContent:i.flavor}) : '', h('div',{className:'sub' + (l<=2?' low':''),textContent:l===0?'esgotado':l<=2?'últimas unidades':'restam ' + l})),
       h('div',{className:'pr'}, h('span',{textContent:brl(i.price)}), stepper(cQ,i,left(i.id)))))); });
   const sel = items.filter(i => cQ[i.id] > 0);
-  app.append(steps(cName.trim()?2:1),
+  app.append(hello(), steps(cName.trim()?2:1),
     h('div',{className:'card'}, h('h2',{textContent:'Olá! Qual é o seu nome?'}), h('p',{className:'mu',textContent:'Assim a Ana sabe de quem é o pedido.'}),
       h('input',{placeholder:'Seu nome',value:cName,maxLength:60,oninput:e=>{ cName = e.target.value; upd(); }})),
     c,
@@ -161,6 +196,7 @@ function customer(){
           msg = ''; phrase = FUN[Math.floor(Math.random()*FUN.length)]; done = o; fresh = true; render(); confetti();
         } catch(e){ msg = e.message === 'esgotado' ? 'Ops, alguém acabou de pegar e não tem mais essa quantidade. Confira e tente de novo.' : 'Não consegui enviar. Tente de novo.'; cQ = {}; render(); }
       }}), msg ? h('p',{className:'mu',textContent:msg}) : ''),
+    suggestCard(),
     h('p',{className:'foot',textContent:'feito com carinho · Pipo’s Cake'}));
 }
 function upd(){ const items = cat.items.filter(i => left(i.id) > 0), ok = calc(items,cQ) > 0 && cName.trim(), go = document.getElementById('go'), gr = document.getElementById('gr');
@@ -178,9 +214,10 @@ function login(){
 function painel(){
   draft = draft || JSON.parse(JSON.stringify(cat.items.length ? cat : {day:today(), items:[]}));
   app.append(h('div',{className:'tabs'}, h('button',{className:tab==='dia'?'':'g',textContent:'Dia',onclick:()=>{ tab='dia'; render(); }}),
-    h('button',{className:tab==='cat'?'':'g',textContent:'Catálogo',onclick:()=>{ tab='cat'; render(); }}), h('button',{className:'g',textContent:'Sair',onclick:()=>signOut(auth)})));
+    h('button',{className:tab==='cat'?'':'g',textContent:'Catálogo',onclick:()=>{ tab='cat'; render(); }}),
+    h('button',{className:tab==='sug'?'':'g',textContent:'Ideias' + (sugs.length ? ' (' + sugs.length + ')' : ''),onclick:()=>{ tab='sug'; render(); }}), h('button',{className:'g',textContent:'Sair',onclick:()=>signOut(auth)})));
   if (msg) app.append(h('p',{className:'mu',style:'margin:10px 4px',textContent:msg}));
-  tab === 'cat' ? catalogo() : dia();
+  tab === 'cat' ? catalogo() : tab === 'sug' ? ideias() : dia();
 }
 // ---- fotos dos doces: reduzidas no próprio navegador e guardadas no banco ----
 const shrink = file => new Promise((res,rej) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => {
@@ -258,7 +295,7 @@ function render(){
 }
 onSnapshot(collection(db,'stock'), sn => { stock = {}; sn.docs.forEach(d => { stock[d.id] = d.data(); }); render(); });
 onSnapshot(doc(db,'catalog','atual'), s => { cat = s.exists() ? s.data() : {day:'', items:[]}; if (!dirty) draft = null; render(); });
-onAuthStateChanged(auth, u => { user = u; if (u){ listen(); onSnapshot(collection(db,'photos'), sn => { lib = {}; sn.docs.forEach(d => { lib[d.id] = d.data().img; }); }, () => {}); } render(); });
+onAuthStateChanged(auth, u => { user = u; if (u){ listen(); onSnapshot(collection(db,'suggestions'), sn => { sugs = sn.docs.map(d => ({id:d.id, ...d.data()})); if (admin) render(); }, () => {}); onSnapshot(collection(db,'photos'), sn => { lib = {}; sn.docs.forEach(d => { lib[d.id] = d.data().img; }); }, () => {}); } render(); });
 window.addEventListener('hashchange', () => { admin = location.hash === '#admin'; render(); });
 render();
 </script>
