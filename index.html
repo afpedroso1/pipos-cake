@@ -65,8 +65,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:#F99E4D}input[type=date
 .top{background:#F99E4D;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px 24px;text-align:center;position:relative;margin-bottom:40px}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:radial-gradient(circle at 14px 0,#F99E4D 14px,transparent 15px) 0 0/28px 14px repeat-x}
 .hello{text-align:center}.eyebrow{font-size:12px;letter-spacing:.9px;color:var(--or2);font-weight:800;margin-bottom:6px}
-.hello h2{font-size:23px;margin:0 0 12px}.cur{background:var(--tint);border:1.5px dashed var(--or);border-radius:18px;padding:12px 14px;font-size:14.5px;text-align:left}.cur b{font-family:"Fredoka",sans-serif;font-weight:500}
-.boa{font-family:"Fredoka",sans-serif;font-size:18px;margin-top:14px;color:var(--tx)}
+.hello h2{font-size:23px;margin:0 0 4px}.cur{background:var(--tint);border:1.5px dashed var(--or);border-radius:18px;padding:12px 14px;font-size:14.5px;text-align:left}.cur b{font-family:"Fredoka",sans-serif;font-weight:500}
+.boa{font-family:"Fredoka",sans-serif;font-size:18px;margin-top:6px;color:var(--tx)}
 </style>
 </head>
 <body>
@@ -131,7 +131,7 @@ function hello(){
   const doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),c=CAL[key];
   const cur=c?h('p',{className:'cur',style:'margin:0'},h('b',{textContent:'Hoje é '+c[0]+'. '}),c[1]):h('p',{className:'cur',style:'margin:0'},h('b',{textContent:'Você sabia? '}),POOL[doy%POOL.length]);
   const boa=(wk===0||wk===6)?'Fim de semana pede um docinho. Vamos lá?':hr<12?'Bom dia! Que tal adoçar a manhã?':hr<18?'Boa pausa pra comer um docinho. Vamos lá?':'Boa noite! Um docinho pra fechar o dia.';
-  return h('div',{className:'card hello'},h('div',{className:'eyebrow',textContent:('HOJE · '+WD[wk]+', '+key).toUpperCase()}),h('h2',{textContent:'Oi! Que bom te ver por aqui'}),cur,h('div',{className:'boa',textContent:boa}));
+  return h('div',{className:'card hello'},h('div',{className:'eyebrow',textContent:('HOJE · '+WD[wk]+', '+key).toUpperCase()}),h('h2',{textContent:'Oi! Que bom te ver por aqui'}),h('div',{className:'boa',textContent:boa}));
 }
 function suggestCard(){
   if (sugSent) return h('div',{className:'card c'}, h('h2',{textContent:'Obrigada pela sugestão!'}), h('p',{className:'mu',textContent:'A gente lê com carinho e, quem sabe, vira doce novo por aqui.'}), h('button',{className:'btn2',textContent:'Enviar outra',onclick:()=>{ sugSent = false; render(); }}));
@@ -162,6 +162,7 @@ function customer(){
         h('p',{className:'mu',style:'margin:12px 0 0'},'Cole no app do seu banco, o valor já vai certinho.',h('br'),'Ou leia o QR Code da mesa e digite o valor.')),
       h('div',{className:'card'}, h('h2',{textContent:'Seu pedido'}), ...done.lines.map(l => h('div',{className:'sum'}, lab(l.qty,l.name,l.flavor), h('span',{textContent:brl(l.qty*l.price)}))),
         h('div',{className:'tot'}, h('span',{textContent:'Total'}), h('b',{textContent:brl(done.total)}))),
+      h('div',{className:'card c'},h('h2',{textContent:'Gostou dos doces?'}),h('p',{className:'mu',textContent:'Siga a Pipo’s Cake e fique por dentro das novidades.'}),h('a',{className:'big',href:'https://www.instagram.com/piposcakes/',target:'_blank',rel:'noopener',textContent:'Seguir no Instagram',style:'display:block;text-decoration:none;text-align:center'})),
       h('button',{className:'big g',textContent:'Fazer outro pedido',onclick:()=>{ done=null; cQ={}; prev=0; fresh=true; render(); }}),
       h('p',{className:'foot',textContent:'feito com carinho · Pipo’s Cake'}));
     return;
